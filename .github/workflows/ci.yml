@@ -46,6 +46,8 @@ jobs:
         run: zeus build
       - name: Inspect the package
         run: node scripts/inspect-zab.mjs
+      - name: Run the built phone bundles against a fake Crossly api
+        run: node scripts/smoke-bundles.mjs
       - uses: actions/upload-artifact@v7
         with:
           name: crossly-zepp-zab

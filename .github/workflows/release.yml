@@ -36,6 +36,7 @@ jobs:
       - name: Inspect and name the package
         run: |
           node scripts/inspect-zab.mjs
+          node scripts/smoke-bundles.mjs
           mkdir -p release
           cp dist/*.zab "release/crossly-zepp-${GITHUB_REF_NAME}.zab"
           (cd release && sha256sum *.zab > SHA256SUMS.txt && cat SHA256SUMS.txt)

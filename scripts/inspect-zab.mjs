@@ -6,50 +6,8 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { inflateRawSync } from 'node:zlib'
 
-/** The entries of a ZIP archive held in a buffer: [{ name, size, read() }]. */
-function unzip(buffer) {
-  let end = -1
-  for (let i = buffer.length - 22; i >= 0 && i >= buffer.length - 65557; i--) {
-    if (buffer.readUInt32LE(i) === 0x06054b50) {
-      end = i
-      break
-    }
-  }
-  if (end === -1) throw new Error('not a ZIP archive')
-  const count = buffer.readUInt16LE(end + 10)
-  let offset = buffer.readUInt32LE(end + 16)
-  const list = []
-  for (let i = 0; i < count; i++) {
-    if (buffer.readUInt32LE(offset) !== 0x02014b50) throw new Error('bad ZIP directory entry')
-    const method = buffer.readUInt16LE(offset + 10)
-    const compressedSize = buffer.readUInt32LE(offset + 20)
-    const size = buffer.readUInt32LE(offset + 24)
-    const nameLength = buffer.readUInt16LE(offset + 28)
-    const extraLength = buffer.readUInt16LE(offset + 30)
-    const commentLength = buffer.readUInt16LE(offset + 32)
-    const localOffset = buffer.readUInt32LE(offset + 42)
-    const name = buffer.toString('utf8', offset + 46, offset + 46 + nameLength)
-    list.push({
-      name,
-      size,
-      read() {
-        const start = localOffset + 30 + buffer.readUInt16LE(localOffset + 26) + buffer.readUInt16LE(localOffset + 28)
-        const data = buffer.subarray(start, start + compressedSize)
-        if (method === 0) return data
-        if (method === 8) return inflateRawSync(data)
-        throw new Error('unsupported ZIP compression method ' + method + ' for ' + name)
-      },
-    })
-    offset += 46 + nameLength + extraLength + commentLength
-  }
-  return list
-}
-
-function isZip(buffer) {
-  return buffer.length > 4 && buffer.readUInt32LE(0) === 0x04034b50
-}
+import { innerText, isZip, unzip } from './zip.mjs'
 
 /** Every file name inside an archive, with nested archives opened: "device.zip > page/today/index.bin". */
 function tree(buffer, prefix, out) {
@@ -123,10 +81,9 @@ for (const zpk of zpks) {
 }
 // The phone bundles are plain JavaScript: check what is inside them.
 function inner(zpkBuffer, archive, name) {
-  const outer = unzip(zpkBuffer).find((entry) => entry.name === archive)
-  const file = outer ? unzip(outer.read()).find((entry) => entry.name === name) : null
-  if (!file) fail(archive + ' has no ' + name)
-  return file.read().toString('utf8')
+  const text = innerText(zpkBuffer, archive, name)
+  if (text === null) fail(archive + ' has no ' + name)
+  return text
 }
 const sideCode = inner(zpks[0].read(), 'app-side.zip', 'app-side.js')
 const settingCode = inner(zpks[0].read(), 'app-side.zip', 'setting.js')
