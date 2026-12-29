@@ -55,9 +55,17 @@ for (const level of ['log', 'info', 'debug', 'warn', 'error', 'trace']) {
   quietConsole[level] = (...args) => logged.push(level + ': ' + args.map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join(' '))
 }
 
+// zeus compiles every i18n/*.po into the bundle and looks strings up through this host function.
+const HmUtils = {
+  gettextFactory(tables) {
+    const strings = (tables && (tables['en-US'] || tables[Object.keys(tables)[0]])) || {}
+    return (key) => (key in strings ? strings[key] : key)
+  },
+}
+
 function baseSandbox(extra) {
   return Object.assign(
-    { console: quietConsole, setTimeout, clearTimeout, setInterval, clearInterval, Promise, URL, TextEncoder, TextDecoder, Buffer },
+    { console: quietConsole, setTimeout, clearTimeout, setInterval, clearInterval, Promise, URL, TextEncoder, TextDecoder, Buffer, HmUtils },
     extra,
   )
 }
@@ -116,7 +124,7 @@ run('setting.js', settingCode, settingSandbox)
 if (!settingsPage || typeof settingsPage.build !== 'function') {
   fail(
     'setting.js did not register a settings page',
-    ['--- start of setting.js ---', settingCode.slice(0, 900), '--- end of setting.js ---', settingCode.slice(-500), '--- start of app-side.js ---', sideCode.slice(0, 900), '--- end of app-side.js ---', sideCode.slice(-500)].join('\n'),
+    ['--- what the bundle logged ---', logged.join('\n'), '--- start of setting.js ---', settingCode.slice(0, 300), '--- end of setting.js ---', settingCode.slice(-300)].join('\n'),
   )
 }
 
@@ -191,7 +199,7 @@ const sideSandbox = baseSandbox({
   getApp: () => ({}),
 })
 run('app-side.js', sideCode, sideSandbox)
-if (!sideService) fail('app-side.js did not register a side service')
+if (!sideService) fail('app-side.js did not register a side service', '--- what the bundle logged ---\n' + logged.join('\n'))
 
 console.log('Built side service (app-side.js, ' + sideCode.length + ' chars):')
 try {
