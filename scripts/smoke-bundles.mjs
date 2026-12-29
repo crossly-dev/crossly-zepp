@@ -64,21 +64,6 @@ for (const level of ['log', 'info', 'debug', 'warn', 'error', 'trace']) {
   quietConsole[level] = (...args) => logged.push(level + ': ' + args.map(printable).join(' '))
 }
 
-// zeus compiles every i18n/*.po into the bundle and looks strings up through this host function.
-const HmUtils = {
-  gettextFactory(tables) {
-    const strings = (tables && (tables['en-US'] || tables[Object.keys(tables)[0]])) || {}
-    return (key) => (key in strings ? strings[key] : key)
-  },
-}
-
-function baseSandbox(extra) {
-  return Object.assign(
-    { console: quietConsole, setTimeout, clearTimeout, setInterval, clearInterval, Promise, URL, TextEncoder, TextDecoder, Buffer, HmUtils },
-    extra,
-  )
-}
-
 // A host global this script does not model: any property, any call, and it reads as "en-US" when used as text.
 const anything = new Proxy(function () {}, {
   get: (target, property) => {
@@ -89,6 +74,25 @@ const anything = new Proxy(function () {}, {
   apply: () => anything,
 })
 const stubbed = []
+
+// zeus compiles every i18n/*.po into the bundle and looks strings up through HmUtils.gettextFactory.
+const HmUtils = new Proxy(
+  {
+    gettextFactory(tables) {
+      const strings = (tables && (tables['en-US'] || tables[Object.keys(tables)[0]])) || {}
+      return (key) => (key in strings ? strings[key] : key)
+    },
+    getLanguage: () => 'en-US',
+  },
+  { get: (target, property) => (property in target ? target[property] : anything) },
+)
+
+function baseSandbox(extra) {
+  return Object.assign(
+    { console: quietConsole, setTimeout, clearTimeout, setInterval, clearInterval, Promise, URL, TextEncoder, TextDecoder, Buffer, HmUtils },
+    extra,
+  )
+}
 
 /** The name in "ReferenceError: X is not defined", or null. */
 function missingGlobal(text) {
