@@ -113,7 +113,12 @@ for (const type of ['Section', 'View', 'Text', 'TextInput', 'Button', 'Link', 'T
   settingSandbox[type] = element(type)
 }
 run('setting.js', settingCode, settingSandbox)
-if (!settingsPage || typeof settingsPage.build !== 'function') fail('setting.js did not register a settings page')
+if (!settingsPage || typeof settingsPage.build !== 'function') {
+  fail(
+    'setting.js did not register a settings page',
+    ['--- start of setting.js ---', settingCode.slice(0, 900), '--- end of setting.js ---', settingCode.slice(-500), '--- start of app-side.js ---', sideCode.slice(0, 900), '--- end of app-side.js ---', sideCode.slice(-500)].join('\n'),
+  )
+}
 
 const phoneStorage = memoryStorage({})
 function renderSettings() {
