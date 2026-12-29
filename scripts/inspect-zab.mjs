@@ -81,9 +81,20 @@ for (const entry of zab) console.log('  ' + String(entry.size).padStart(8) + '  
 
 const manifestEntry = zab.find((entry) => entry.name === 'manifest.json')
 if (!manifestEntry) fail('the package has no manifest.json')
-const manifestText = manifestEntry.read().toString('utf8')
-console.log('\nmanifest.json:')
-console.log(manifestText.length > 6000 ? manifestText.slice(0, 6000) + '\n... (cut)' : manifestText)
+const manifest = JSON.parse(manifestEntry.read().toString('utf8'))
+console.log('\nmanifest.json: ' + (manifest.zpks || []).length + ' device packages')
+const shapes = {}
+for (const zpk of manifest.zpks || []) {
+  for (const platform of zpk.platforms || []) {
+    shapes[platform.screenType] = true
+    console.log(
+      '  ' + zpk.name.slice(0, 8) + '  ' + platform.screenType + ' ' + platform.screenResolution + ' ' + platform.cpuPlatform + '  v' + zpk.version.name,
+    )
+  }
+}
+for (const shape of ['round', 'square']) {
+  if (!shapes[shape]) fail('the package has no build for ' + shape + ' screens')
+}
 
 const zpks = zab.filter((entry) => entry.name.endsWith('.zpk'))
 if (zpks.length === 0) fail('the package has no .zpk')
@@ -99,9 +110,9 @@ const required = [
   ['the Orders page', /page\/orders\/index\.(js|bin)$/],
   ['the Order page', /page\/order\/index\.(js|bin)$/],
   ['the Not connected page', /page\/connect\/index\.(js|bin)$/],
-  ['the side service', /app-side\/index\.(js|bin)$/],
-  ['the settings page', /setting\/index\.(js|bin)$/],
-  ['the watch strings', /page\/i18n\/en-US\.(po|mo|json)$|i18n.*en-US/],
+  ['the side service', /app-side\.zip > app-side\.js$/],
+  ['the settings page', /app-side\.zip > setting\.js$/],
+  ['the watch strings', /locale\/en-US\.btxt$/],
   ['the app icon', /icon\.(png|tga)$/],
 ]
 for (const zpk of zpks) {
@@ -110,4 +121,30 @@ for (const zpk of zpks) {
     if (!names.some((name) => pattern.test(name))) fail(zpk.name + ' is missing ' + what)
   }
 }
+// The phone bundles are plain JavaScript: check what is inside them.
+function inner(zpkBuffer, archive, name) {
+  const outer = unzip(zpkBuffer).find((entry) => entry.name === archive)
+  const file = outer ? unzip(outer.read()).find((entry) => entry.name === name) : null
+  if (!file) fail(archive + ' has no ' + name)
+  return file.read().toString('utf8')
+}
+const sideCode = inner(zpks[0].read(), 'app-side.zip', 'app-side.js')
+const settingCode = inner(zpks[0].read(), 'app-side.zip', 'setting.js')
+console.log('\nPhone bundles: app-side.js ' + sideCode.length + ' chars, setting.js ' + settingCode.length + ' chars')
+const checks = [
+  ['the side service calls the Crossly api', sideCode.includes('https://crossly.net/api')],
+  ['the side service sends a Bearer token', sideCode.includes('Bearer ')],
+  ['the settings page reads the token key', settingCode.includes('crossly.token')],
+  ['the settings page carries its English strings', settingCode.includes('Test connection') && settingCode.includes('Disconnect')],
+]
+for (const [what, passed] of checks) {
+  console.log((passed ? '  ok    ' : '  FAIL  ') + what)
+}
+if (checks.some((check) => !check[1])) {
+  // Help the next reader see how strings are packaged before failing.
+  const at = settingCode.indexOf('gettext')
+  console.log('setting.js around its first gettext: ' + settingCode.slice(Math.max(0, at - 200), at + 400))
+  fail('a phone bundle is not what it should be')
+}
+
 console.log('\nOK: ' + zpks.length + ' device packages, each with the watch app, 4 pages, side service and settings page')

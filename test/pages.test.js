@@ -78,10 +78,12 @@ function assertLayout() {
 
 test('Today: loading, then the three numbers, saved for later', async () => {
   reset()
-  answer(todayReply())
+  let release
+  zepp().request = () => new Promise((resolve) => (release = resolve))
   await open('today')
   assert.deepEqual(texts(), ['Today', 'Loading'])
   assert.deepEqual(zepp().requests, [{ data: { method: METHODS.today }, options: { timeout: 30000 } }])
+  release(todayReply())
   await settle()
   assert.deepEqual(texts(), [
     'Today',
@@ -135,11 +137,13 @@ test('Today: a rejected token switches to Not connected and clears saved numbers
 test('Today: phone out of reach shows the saved numbers with their age', async () => {
   reset()
   zepp().storage[CACHE_KEYS.today] = JSON.stringify({ v: 1, d: todayReply({ at: now() - 300 }) })
-  zepp().request = () => Promise.reject(new Error('timeout'))
+  let giveUp
+  zepp().request = () => new Promise((resolve, reject) => (giveUp = reject))
   await open('today')
   // Saved numbers are on screen before the phone answers.
   assert.ok(texts().includes('$1,234.50'))
   assert.ok(texts().includes('Updating'))
+  giveUp(new Error('timeout'))
   await settle()
   assert.ok(texts().includes('$1,234.50'))
   assert.ok(texts().includes("Can't reach your phone. Showing saved numbers."))
