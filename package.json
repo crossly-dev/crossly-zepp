@@ -14,7 +14,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --import ./test/mocks/register.mjs --test \"test/*.test.js\"",
     "check": "node scripts/check-syntax.mjs",
     "icons": "node scripts/make-icons.mjs",
     "icons:check": "node scripts/make-icons.mjs --check",

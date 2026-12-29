@@ -21,14 +21,22 @@ Four ways to test this app, from fastest to most real. The first two run on ever
 ## 1. Unit tests
 
 ```bash
-npm test          # node --test "test/*.test.js"
+npm test          # node --import ./test/mocks/register.mjs --test "test/*.test.js"
 npm run check     # node --check on every .js and .mjs file
 npm run icons:check
 ```
 
-No `npm install` is needed. Everything in `lib/` is a plain ES module that takes what it needs as arguments
-(`fetch`, the settings storage, the clock), so the tests use small fakes from `test/helpers.js` and never load
-the Zepp OS SDK. `page/ui/zos.js` is the only watch file that imports `@zos/*` modules, and a test enforces that.
+No `npm install` is needed, and the Zepp OS SDK is never loaded.
+
+- **Logic tests.** Everything in `lib/` is a plain ES module that takes what it needs as arguments (`fetch`, the
+  settings storage, the clock), so the tests use small fakes from `test/helpers.js`.
+- **Entry file tests.** The files that only run inside Zepp OS or the Zepp app (the four pages, the side service
+  entry, the settings page, `app.js`) are imported for real, with `@zos/*`, ZML and the settings page's `i18n`
+  replaced by the fakes in `test/mocks/`. `npm test` installs them with a Node resolve hook
+  (`node --import ./test/mocks/register.mjs`). The fakes record every widget, navigation, stored value and
+  request, and they throw on a string key that does not exist, so a typo in a page fails a test.
+
+`page/ui/zos.js` is the only watch file that imports `@zos/*` modules, and a test enforces that.
 
 | File | Covers |
 | --- | --- |
@@ -40,15 +48,17 @@ the Zepp OS SDK. `page/ui/zos.js` is the only watch file that imports `@zos/*` m
 | `test/format.test.js` | Money, counts, `--`, marketplace names, statuses, ages, dates, order name, meta and detail rows |
 | `test/view-cache.test.js` | Which screen state to show, the cache of last numbers, round and square geometry |
 | `test/settings.test.js` | What the settings page shows for every state |
+| `test/pages.test.js` | The real page files: every state of Today, To ship, Order and Not connected, navigation, the cache, and that no widget overlaps or leaves the screen on 480 and 360 px round and 390 and 320 px square screens |
+| `test/entries.test.js` | The real settings page (paste, mask, test results, disconnect), the real side service entry, and `app.js` |
 | `test/project.test.js` | `app.json` against the files, i18n keys against the code, icon sizes, copy rules, no logging, GET only to crossly.net |
 
 Why Node's own test runner: the logic is plain JavaScript, so a test framework and a mock of the Zepp runtime
 would only add weight. ZML, the official helper library, tests itself the same way
 (`node --test` in [zepp-health/zml](https://github.com/zepp-health/zml/blob/main/package.json)).
 
-What the unit tests cannot see: the three entry files that need the Zepp runtime (`page/*/index.js`,
-`app-side/index.js`, `setting/index.js`) and `page/ui/zos.js`. They are kept thin on purpose, are syntax
-checked, and are compiled by the real build.
+What the unit tests cannot see: the real Zepp OS runtime. The fakes follow the documented behavior of each API
+(for example `px()` and `getTextLayout`), which is not the same as a watch drawing the screen, Bluetooth carrying
+the messages, or the Zepp app rendering the settings page. That is what steps 3 and 4 are for.
 
 ## 2. A real build in CI
 
