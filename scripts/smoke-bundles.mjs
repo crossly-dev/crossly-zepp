@@ -51,8 +51,17 @@ function memoryStorage(initial) {
 
 const logged = []
 const quietConsole = {}
+function printable(arg) {
+  if (typeof arg === 'string') return arg
+  if (arg && typeof arg === 'object' && typeof arg.stack === 'string') return arg.stack
+  try {
+    return JSON.stringify(arg)
+  } catch (e) {
+    return String(arg)
+  }
+}
 for (const level of ['log', 'info', 'debug', 'warn', 'error', 'trace']) {
-  quietConsole[level] = (...args) => logged.push(level + ': ' + args.map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join(' '))
+  quietConsole[level] = (...args) => logged.push(level + ': ' + args.map(printable).join(' '))
 }
 
 // zeus compiles every i18n/*.po into the bundle and looks strings up through this host function.
