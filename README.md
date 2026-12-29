@@ -164,7 +164,8 @@ zeus preview             # QR code to install on a real watch (needs a Zepp acco
 ```
 
 [TESTING.md](TESTING.md) has every way to test this app, with exact commands. Every push runs the unit tests
-and a real `zeus build` in GitHub Actions and uploads the `.zab` as an artifact.
+and a real `zeus build` in GitHub Actions, runs the built phone bundles against a fake Crossly API, and uploads
+the `.zab` as an artifact.
 
 Before a store release the placeholder `appId` in `app.json` must be replaced with the one the Zepp developer
 console assigns. See [STORE.md](STORE.md).

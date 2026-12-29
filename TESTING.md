@@ -4,18 +4,26 @@ Four ways to test this app, from fastest to most real. The first two run on ever
 
 | # | What | Needs | Proves |
 | --- | --- | --- | --- |
-| 1 | [Unit tests](#1-unit-tests) | Node 22 | All logic: parsing, formatting, merge and sort, error mapping, payloads, settings |
-| 2 | [`zeus build` in CI](#2-a-real-build-in-ci) | Node 22, Zeus CLI, no account | The project compiles into an installable `.zab` for round and square screens |
+| 1 | [Unit tests](#1-unit-tests) | Node 22 | All logic, and the real page, settings and side service files driven against fakes of Zepp OS |
+| 2 | [`zeus build` in CI](#2-a-real-build-in-ci) | Node 22, Zeus CLI, no account | The project compiles into an installable `.zab` for every round and square watch, and the built phone bundles work against a fake Crossly API |
 | 3 | [Official simulator](#3-the-official-simulator) | A desktop with a screen | The screens draw and navigate, on each simulated watch |
 | 4 | [A real watch](#4-a-real-watch) | An Amazfit watch, the Zepp app, a Zepp account | Everything, including Bluetooth and the real settings page |
 
 ## What has been proven so far
 
-- **Proven in CI:** the unit tests pass, every file parses, the icons match the brand mark, and `zeus build`
-  produces the `.zab` package without a Zepp login.
-- **Not proven:** the app has **not** run in the official simulator or on a real watch. Layout on real screens,
-  Bluetooth messaging, the settings page inside the Zepp app and the behavior of `fetch` on real phones are
-  written from the official documentation and samples, not observed. Steps 3 and 4 below are the checklist
+- **Proven in CI:**
+  - 148 unit tests pass, every file parses, and the icons match the brand mark.
+  - `zeus build` (Zeus CLI 1.10.3) produces the `.zab` package without a Zepp login. It holds 12 device packages:
+    round 360, 416, 454, 466 and 480 px, square 320 x 380, 390 x 450 and 432 x 514 px, across the three chip
+    families Zepp builds for. Each one contains the watch app, the four pages, the side service and the
+    settings page.
+  - The built settings page and the built side service (with the real ZML library inside) run in a bare
+    JavaScript context: pasting a token stores it and masks it, the pending connection test runs, a watch request
+    is answered with the three numbers from `GET` calls to `crossly.net/api/v1` with the Bearer token, and
+    Disconnect stops everything.
+- **Not proven:** the app has **not** run in the official simulator or on a real watch. Drawing on a real
+  screen, Bluetooth messaging, the settings page inside the Zepp app and the behavior of `fetch` on real phones
+  are written from the official documentation and samples, not observed. Steps 3 and 4 below are the checklist
   that closes that gap, and [Known unknowns](#known-unknowns) lists what to look at first.
 
 ## 1. Unit tests
@@ -66,11 +74,17 @@ the messages, or the Zepp app rendering the settings page. That is what steps 3 
 
 1. `npm run check`, `npm run icons:check`, `npm test`
 2. `npm install`, then `npm install --global @zeppos/zeus-cli@1.10.3`
-3. `zeus build`, which bundles the Device App, Side Service and Settings App for both screen types
-4. `node scripts/inspect-zab.mjs`, which lists every entry of `dist/*.zab` and fails if there is none
-5. uploads `dist/*.zab` as the artifact `crossly-zepp-zab`
+3. `zeus build`, which bundles the Device App, Side Service and Settings App, compiles the watch code to
+   QuickJS bytecode and resizes the icon, once per screen size and chip family
+4. `node scripts/inspect-zab.mjs`, which opens `dist/*.zab`, prints its manifest and contents, and fails unless
+   there is a build for round and for square screens and every device package holds the watch app, the four
+   pages, the watch strings, the icon, the side service and the settings page
+5. `node scripts/smoke-bundles.mjs`, which takes `setting.js` and `app-side.js` out of the built package and runs
+   them with stand-ins for the Zepp app's globals and a fake Crossly API (see the list above)
+6. uploads `dist/*.zab` as the artifact `crossly-zepp-zab`
 
-`zeus build` needs no Zepp account and no login. Only `zeus preview` and `zeus bridge` do.
+`zeus build` needs no Zepp account and no login. Only `zeus preview` and `zeus bridge` do. The build does
+download the current device list from Zepp, so it needs network access.
 
 Run the same thing locally:
 
@@ -79,7 +93,12 @@ npm install
 npm install --global @zeppos/zeus-cli@1.10.3
 zeus build
 node scripts/inspect-zab.mjs
+node scripts/smoke-bundles.mjs
 ```
+
+What is inside the package: a `.zab` is a ZIP with `manifest.json` and one `.zpk` per screen size and chip
+family. A `.zpk` is a ZIP with `device.zip` (the watch app: `app.bin`, `page/*/index.bin`, the icon, the
+strings) and `app-side.zip` (`app-side.js` and `setting.js`, which run in the Zepp app on the phone).
 
 Download the package of any CI run:
 
@@ -174,7 +193,8 @@ Things written from documentation that a real run must confirm first:
 
 1. **`fetch` response shape in the Side Service.** The code accepts a numeric `status`, a body that is an object
    or a JSON string, and a standard `json()` method, and falls back to the error envelope when there is no
-   status. If a phone reports HTTP errors by rejecting instead, a 401 would look like "offline".
+   status. If a phone reports HTTP errors by rejecting, the code reads a `status` from the error. If it rejects
+   with no status at all, a 401 would look like "offline" instead of returning to Not connected.
 2. **Whether the Side Service is running while only the settings page is open.** If it is not, the connection
    test stays on "Checking" until the watch app is opened once. The page says so, and the test is picked up when
    the service starts.

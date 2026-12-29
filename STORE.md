@@ -147,4 +147,7 @@ team wants another plate color, change `PLATE` in that script and run `npm run i
   This app is free.
 - The exact category names and the country list: the docs show them only as screenshots of the form.
 - Review criteria beyond the icon and screenshot rules.
-- Any package size limit. The built package is small (see the CI log for the exact size).
+- Any package size limit. The built `.zab` is about 1.3 MB for all 12 device packages together (about 90 KB per
+  device).
+- Memory limits per device are not published in the docs read for this project. The app keeps at most 20 orders
+  and draws plain text and buttons only.

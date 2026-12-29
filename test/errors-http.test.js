@@ -134,3 +134,13 @@ test('get without a status judges by the error envelope', async () => {
   assert.deepEqual(await http.get('a'), { ok: false, kind: 'auth' })
   assert.deepEqual(await http.get('b'), { ok: true, data: { all: 2 } })
 })
+
+test('get keeps the meaning of an HTTP status when the host rejects instead of resolving', async () => {
+  const rejectWith = (error) => createHttp({ fetchImpl: () => Promise.reject(error), getToken: () => TOKEN })
+  assert.deepEqual(await rejectWith(Object.assign(new Error('Unauthorized'), { status: 401 })).get('a'), { ok: false, kind: 'auth' })
+  assert.deepEqual(await rejectWith({ statusCode: 403 }).get('a'), { ok: false, kind: 'scope' })
+  assert.deepEqual(await rejectWith({ response: { status: 429 }, headers: { 'retry-after': '15' } }).get('a'), { ok: false, kind: 'rate', retry: 15 })
+  assert.deepEqual(await rejectWith({ status: 502 }).get('a'), { ok: false, kind: 'server' })
+  assert.deepEqual(await rejectWith({ status: 'nope' }).get('a'), { ok: false, kind: 'offline' })
+  assert.deepEqual(await rejectWith('boom').get('a'), { ok: false, kind: 'offline' })
+})
