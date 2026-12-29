@@ -1,0 +1,206 @@
+msgid "today_title"
+msgstr "Today"
+
+msgid "today_revenue_label"
+msgstr "Revenue, last 30 days"
+
+msgid "today_to_ship_label"
+msgstr "Orders to ship"
+
+msgid "today_unread_label"
+msgstr "Unread messages"
+
+msgid "today_open_orders"
+msgstr "To ship"
+
+msgid "orders_title"
+msgstr "To ship"
+
+msgid "orders_empty"
+msgstr "Nothing to ship right now."
+
+msgid "order_title"
+msgstr "Order"
+
+msgid "order_untitled"
+msgstr "Order {ref}"
+
+msgid "order_untitled_no_ref"
+msgstr "Order"
+
+msgid "order_price_pending"
+msgstr "Price pending"
+
+msgid "detail_price"
+msgstr "Price"
+
+msgid "detail_marketplace"
+msgstr "Marketplace"
+
+msgid "detail_buyer"
+msgstr "Buyer"
+
+msgid "detail_ship_to"
+msgstr "Ship to"
+
+msgid "detail_quantity"
+msgstr "Quantity"
+
+msgid "detail_sku"
+msgstr "SKU"
+
+msgid "detail_order_number"
+msgstr "Order number"
+
+msgid "detail_sold"
+msgstr "Sold"
+
+msgid "detail_ship_by"
+msgstr "Ship by"
+
+msgid "detail_status"
+msgstr "Status"
+
+msgid "detail_missing"
+msgstr "This order is no longer in the list."
+
+msgid "status_needs_fulfillment"
+msgstr "Needs to ship"
+
+msgid "status_label_purchased"
+msgstr "Label ready, needs to ship"
+
+msgid "status_late_shipment"
+msgstr "Late shipment"
+
+msgid "action_refresh"
+msgstr "Refresh"
+
+msgid "action_retry"
+msgstr "Try again"
+
+msgid "loading"
+msgstr "Loading"
+
+msgid "updated"
+msgstr "Updated {age}"
+
+msgid "age_now"
+msgstr "just now"
+
+msgid "age_minutes"
+msgstr "{n} min ago"
+
+msgid "age_hours"
+msgstr "{n} h ago"
+
+msgid "age_days"
+msgstr "{n} d ago"
+
+msgid "mon_jan"
+msgstr "Jan"
+
+msgid "mon_feb"
+msgstr "Feb"
+
+msgid "mon_mar"
+msgstr "Mar"
+
+msgid "mon_apr"
+msgstr "Apr"
+
+msgid "mon_may"
+msgstr "May"
+
+msgid "mon_jun"
+msgstr "Jun"
+
+msgid "mon_jul"
+msgstr "Jul"
+
+msgid "mon_aug"
+msgstr "Aug"
+
+msgid "mon_sep"
+msgstr "Sep"
+
+msgid "mon_oct"
+msgstr "Oct"
+
+msgid "mon_nov"
+msgstr "Nov"
+
+msgid "mon_dec"
+msgstr "Dec"
+
+msgid "time_am"
+msgstr "AM"
+
+msgid "time_pm"
+msgstr "PM"
+
+msgid "error_phone"
+msgstr "Can't reach your phone. Keep it nearby with Bluetooth on and the Zepp app running."
+
+msgid "error_network"
+msgstr "Your phone can't reach Crossly. Check its internet connection."
+
+msgid "error_rate"
+msgstr "Crossly is limiting requests. Try again in {min} min."
+
+msgid "error_forbidden"
+msgstr "This token can't read that. Create a token with all four read scopes."
+
+msgid "error_server"
+msgstr "Crossly couldn't load this right now."
+
+msgid "stale_updating"
+msgstr "Updating"
+
+msgid "stale_phone"
+msgstr "Can't reach your phone. Showing saved numbers."
+
+msgid "stale_network"
+msgstr "Your phone is offline. Showing saved numbers."
+
+msgid "stale_rate"
+msgstr "Crossly is limiting requests. Try again in {min} min. Showing saved numbers."
+
+msgid "stale_server"
+msgstr "Crossly couldn't load this right now. Showing saved numbers."
+
+msgid "partial_scope"
+msgstr "Some numbers are hidden: the token is missing a read scope."
+
+msgid "partial_rate"
+msgstr "Some numbers are missing: Crossly is limiting requests."
+
+msgid "partial_network"
+msgstr "Some numbers are missing: the connection dropped."
+
+msgid "partial_server"
+msgstr "Some numbers could not be loaded."
+
+msgid "connect_title"
+msgstr "Not connected"
+
+msgid "connect_step_1"
+msgstr "1. In Crossly, open Settings, API & developers, Personal Access Tokens and create a token."
+
+msgid "connect_step_2"
+msgstr "2. In the Zepp app on your phone, open your watch's app settings and pick Crossly."
+
+msgid "connect_step_3"
+msgstr "3. Paste the token there."
+
+msgid "connect_scopes"
+msgstr "Read scopes needed: analytics, orders, inbox, listings."
+
+msgid "connect_check"
+msgstr "Check again"
+
+msgid "connect_checking"
+msgstr "Checking"
+
+msgid "connect_still"
+msgstr "Still not connected. Paste a token in the Zepp app first."

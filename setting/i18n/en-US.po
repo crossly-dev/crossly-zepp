@@ -1,0 +1,77 @@
+msgid "section_connection"
+msgstr "Connection"
+
+msgid "section_howto"
+msgstr "How to connect"
+
+msgid "section_privacy"
+msgstr "Privacy"
+
+msgid "status_connected"
+msgstr "Connected with token {token}"
+
+msgid "status_not_connected"
+msgstr "Not connected. Paste a Crossly Personal Access Token below."
+
+msgid "token_label"
+msgstr "Personal Access Token"
+
+msgid "token_replace"
+msgstr "Replace token"
+
+msgid "token_invalid"
+msgstr "That does not look like a Crossly token. It starts with crossly_pat_ and has no spaces."
+
+msgid "action_test"
+msgstr "Test connection"
+
+msgid "action_disconnect"
+msgstr "Disconnect"
+
+msgid "test_none"
+msgstr "Tap Test connection to check the token."
+
+msgid "test_checking"
+msgstr "Checking the connection. If this does not change in a minute, open Crossly on your watch once, then come back."
+
+msgid "test_ok"
+msgstr "It works. All four read scopes are in place."
+
+msgid "test_partial"
+msgstr "Connected, but the token is missing: {scopes}. Those numbers will show as -- on the watch. Create a token with all four read scopes to fix this."
+
+msgid "test_auth"
+msgstr "Crossly did not accept this token. It may be revoked or expired. Create a new one and paste it here."
+
+msgid "test_rate"
+msgstr "Crossly is limiting requests. Try again in {min} min."
+
+msgid "test_offline"
+msgstr "Could not reach crossly.net. Check your phone's internet connection and try again."
+
+msgid "test_server"
+msgstr "Crossly could not answer right now. Try again in a little while."
+
+msgid "howto_1"
+msgstr "1. Sign in at crossly.net on your phone or computer."
+
+msgid "howto_2"
+msgstr "2. Open Settings, then API & developers, then Personal Access Tokens, and create a token."
+
+msgid "howto_3"
+msgstr "3. Give it these read scopes and nothing else: {scopes}."
+
+msgid "howto_4"
+msgstr "4. Copy the token (it starts with crossly_pat_) and paste it into the field above."
+
+msgid "howto_5"
+msgstr "5. Open Crossly on your watch. If it still says Not connected, tap Check again."
+
+msgid "link_crossly"
+msgstr "Open crossly.net"
+
+msgid "privacy_1"
+msgstr "The token is stored in the Zepp app's settings storage on this phone and is sent only to crossly.net."
+
+msgid "privacy_2"
+msgstr "The watch never receives the token. It only gets the numbers and orders it shows. The app reads data and cannot change anything in your account."

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # The tests need no dependency: lib/ is plain ES modules and the Zepp OS SDK is never imported.
+      - name: Syntax check every file
+        run: npm run check
+      - name: Icons match the brand mark
+        run: npm run icons:check
+      - name: Unit tests
+        run: npm test
+
+  build:
+    name: zeus build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install the Zeus CLI (pinned)
+        run: npm install --global @zeppos/zeus-cli@1.10.3
+      - name: Build the installable package
+        run: zeus build
+      - name: Inspect the package
+        run: node scripts/inspect-zab.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crossly-zepp-zab
+          path: dist/*.zab
+          if-no-files-found: error
+          retention-days: 30

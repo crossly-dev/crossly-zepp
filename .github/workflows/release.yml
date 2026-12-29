@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run check
+      - run: npm run icons:check
+      - run: npm test
+      - name: Tag matches package.json and app.json
+        run: |
+          PKG="v$(node -p 'require("./package.json").version')"
+          APP="v$(node -p 'require("./app.json").app.version.name')"
+          [ "$PKG" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != package.json $PKG"; exit 1; }
+          [ "$APP" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != app.json $APP"; exit 1; }
+      - run: npm install --no-audit --no-fund
+      - run: npm install --global @zeppos/zeus-cli@1.10.3
+      - name: Build the installable package
+        run: zeus build
+      - name: Inspect and name the package
+        run: |
+          node scripts/inspect-zab.mjs
+          mkdir -p release
+          cp dist/*.zab "release/crossly-zepp-${GITHUB_REF_NAME}.zab"
+          (cd release && sha256sum *.zab > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: release/*.zab
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crossly-zepp-zab
+          path: release/*
+          if-no-files-found: error
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES=$(awk -v h="## [${GITHUB_REF_NAME#v}]" 'index($0, h) == 1 {f=1; next} /^## / {f=0} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" release/* --title "$GITHUB_REF_NAME" --notes "${NOTES:-See CHANGELOG.md}" --verify-tag
