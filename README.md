@@ -167,8 +167,8 @@ zeus preview             # QR code to install on a real watch (needs a Zepp acco
 and a real `zeus build` in GitHub Actions, runs the built phone bundles against a fake Crossly API, and uploads
 the `.zab` as an artifact.
 
-Before a store release the placeholder `appId` in `app.json` must be replaced with the one the Zepp developer
-console assigns. See [STORE.md](STORE.md).
+The `appId` in `app.json` (`1145493`) is the one the Zepp developer console assigned to Crossly on 2026-12-30.
+It never changes. See [STORE.md](STORE.md).
 
 ## License
 

@@ -11,8 +11,8 @@ Official guide: <https://docs.zepp.com/docs/distribute/>. Console: <https://cons
    (not a personal one: the store shows the account's nickname as the developer). Set the nickname to
    **Crossly** under Account Center, Account Information, Nickname.
 2. **Create the app** in the console: Create App, name **Crossly**, Submit. The console assigns an **appId**.
-3. **Put that appId into `app.json`** (`app.appId`), replacing the placeholder `1099877`. The package is rejected
-   if its appId differs from the one in the console. Commit, tag a release (`v0.1.0` or newer) and take the
+3. **Put that appId into `app.json`** (`app.appId`). Done 2026-12-30: the console assigned `1145493`. The package
+   is rejected if its appId differs from the one in the console. Commit, tag a release (`v0.1.0` or newer) and take the
    `.zab` from the GitHub release.
 4. **Test on a real watch first** (TESTING.md, step 4). The app has not run on hardware yet. Do not submit before
    the checklist there passes on one round and one square watch.
