@@ -29,6 +29,8 @@ jobs:
           APP="v$(node -p 'require("./app.json").app.version.name')"
           [ "$PKG" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != package.json $PKG"; exit 1; }
           [ "$APP" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != app.json $APP"; exit 1; }
+      - name: The demo switch is off
+        run: '[ "$(node scripts/demo.mjs status)" = "off" ]'
       - run: npm install --no-audit --no-fund
       - run: npm install --global @zeppos/zeus-cli@1.10.3
       - name: Build the installable package

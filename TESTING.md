@@ -230,3 +230,20 @@ Things written from documentation that a real run must confirm first:
 | [iricigor/ZeppNightscout](https://github.com/iricigor/ZeppNightscout) | Pre-seeding `~/.zepp/.zeus_devices` so the build needs no network. Not needed here. |
 | [melianmiko/ZeppPlayer](https://github.com/melianmiko/ZeppPlayer), [melianmiko/zmake](https://github.com/melianmiko/zmake) | Unofficial emulator and build tool for Zepp OS 1.0 bands. Not used: this app targets 3.0 and the official tools work. |
 | `@zeppos/device-types` | Type definitions for `@zos/*`. Listed as a dev dependency for editor completion. |
+
+## Demo build (sample data, for screenshots)
+
+A demo build draws sample data instead of asking the phone: no token, no side service, no network. It exists so
+the screens can be photographed in the Zepp OS Simulator. The data is in `lib/demo.on.js` (plain item names, no
+customer data, no other company's product names).
+
+```bash
+node scripts/demo.mjs on      # then `zeus dev` with the simulator open
+node scripts/demo.mjs off     # always, when done
+node scripts/demo.mjs build   # on, zeus build, dist-demo/<name>-DEMO-not-for-the-store.zab, off
+```
+
+The switch is one file, `lib/demo.js`, and the repository holds it off: a unit test compares it with the shipping
+text, the Release workflow refuses to build with it on, and `scripts/inspect-zab.mjs` searches every file of the
+built package for the demo marker and fails when it finds it. CI also builds the demo package and requires the
+marker there, so the search is known to work. Never upload a demo package to the store.

@@ -19,6 +19,8 @@
     "icons": "node scripts/make-icons.mjs",
     "icons:check": "node scripts/make-icons.mjs --check",
     "build": "zeus build",
+    "build:demo": "node scripts/demo.mjs build",
+    "demo": "node scripts/demo.mjs",
     "dev": "zeus dev",
     "preview": "zeus preview"
   },

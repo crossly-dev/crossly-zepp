@@ -54,3 +54,18 @@ jobs:
           path: dist/*.zab
           if-no-files-found: error
           retention-days: 30
+      # The demo build (sample data, for simulator screenshots). The inspection above proved that the store
+      # package holds no demo data; this one proves the same check sees the data when the switch is on.
+      - name: Build the demo package
+        run: node scripts/demo.mjs build
+      - name: The demo package holds the demo data, and the switch is off again
+        run: |
+          node scripts/inspect-zab.mjs dist-demo --demo
+          [ "$(node scripts/demo.mjs status)" = "off" ]
+          git diff --exit-code -- lib/demo.js
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crossly-zepp-DEMO-not-for-the-store
+          path: dist-demo/*.zab
+          if-no-files-found: error
+          retention-days: 30

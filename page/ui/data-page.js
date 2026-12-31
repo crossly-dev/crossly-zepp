@@ -4,6 +4,7 @@
 // wires it to the ZML page and the screen.
 
 import { METHODS } from '../../lib/constants.js'
+import { DEMO, demoReply } from '../../lib/demo.js'
 import { fill, formatAge } from '../../lib/format.js'
 import { MODE, resolveView, retryMinutes } from '../../lib/view.js'
 import { COLORS, PAGES, cache, createScreen, nowSeconds, switchTo, t } from './zos.js'
@@ -62,7 +63,10 @@ export function dataPage(spec) {
 
       let request
       try {
-        request = this.request({ method: spec.method }, { timeout: spec.timeout })
+        // A demo build (scripts/demo.mjs) answers with sample data here and never asks the phone.
+        request = DEMO
+          ? Promise.resolve(demoReply(spec.method, nowSeconds()))
+          : this.request({ method: spec.method }, { timeout: spec.timeout })
       } catch (e) {
         request = Promise.reject(e)
       }

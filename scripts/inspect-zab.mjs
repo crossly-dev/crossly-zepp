@@ -7,6 +7,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { DEMO_MARK } from './demo.mjs'
 import { innerText, isZip, unzip } from './zip.mjs'
 
 /** Every file name inside an archive, with nested archives opened: "device.zip > page/today/index.bin". */
@@ -28,9 +29,13 @@ function fail(message) {
   process.exit(1)
 }
 
-const dist = 'dist'
+// usage: inspect-zab.mjs [directory] [--demo]. Without --demo the package must hold no demo data (the store
+// package); with it, every device package must hold it (so this check is known to see it).
+const args = process.argv.slice(2)
+const wantDemo = args.includes('--demo')
+const dist = args.find((arg) => !arg.startsWith('--')) || 'dist'
 const packages = readdirSync(dist).filter((name) => name.endsWith('.zab'))
-if (packages.length !== 1) fail('expected exactly one .zab in dist/, found ' + packages.length)
+if (packages.length !== 1) fail('expected exactly one .zab in ' + dist + '/, found ' + packages.length)
 
 const path = join(dist, packages[0])
 const zab = unzip(readFileSync(path))
@@ -79,6 +84,22 @@ for (const zpk of zpks) {
     if (!names.some((name) => pattern.test(name))) fail(zpk.name + ' is missing ' + what)
   }
 }
+// The demo switch: search every file of every device package, nested archives opened, for the marker that only
+// lib/demo.on.js holds.
+function holdsMark(buffer) {
+  for (const entry of unzip(buffer)) {
+    if (entry.name.endsWith('/')) continue
+    const data = entry.read()
+    if (data.includes(DEMO_MARK)) return true
+    if (/\.(zip|zpk)$/.test(entry.name) && isZip(data) && holdsMark(data)) return true
+  }
+  return false
+}
+const withDemo = zpks.filter((zpk) => holdsMark(zpk.read()))
+console.log('\nDemo data: found in ' + withDemo.length + ' of ' + zpks.length + ' device packages' + (wantDemo ? ' (a demo build)' : ''))
+if (!wantDemo && withDemo.length > 0) fail('this package was built with the demo switch on (' + withDemo[0].name + '). Never ship it.')
+if (wantDemo && withDemo.length !== zpks.length) fail('a demo build must hold the demo data in every device package')
+
 // The phone bundles are plain JavaScript: check what is inside them.
 function inner(zpkBuffer, archive, name) {
   const text = innerText(zpkBuffer, archive, name)
