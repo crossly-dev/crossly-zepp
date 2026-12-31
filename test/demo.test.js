@@ -41,7 +41,8 @@ test('nothing but the switch imports the sample data', () => {
   }
   const page = readFileSync(join(ROOT, 'page/ui/data-page.js'), 'utf8')
   assert.ok(page.includes("from '../../lib/demo.js'"))
-  assert.match(page, /request = DEMO\s+\? Promise\.resolve\(demoReply\(/)
+  assert.match(page, /request = DEMO\s+\? later\(demoReply\(/)
+  assert.ok(!/Promise\.resolve\(demoReply/.test(page), 'a demo answer in the same task leaves the screen empty')
 })
 
 test('the demo Today is a good reply: revenue in cents, orders to ship, unread', () => {

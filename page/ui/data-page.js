@@ -5,6 +5,7 @@
 
 import { METHODS } from '../../lib/constants.js'
 import { DEMO, demoReply } from '../../lib/demo.js'
+import { later } from '../../lib/later.js'
 import { fill, formatAge } from '../../lib/format.js'
 import { MODE, resolveView, retryMinutes } from '../../lib/view.js'
 import { COLORS, PAGES, cache, createScreen, nowSeconds, switchTo, t } from './zos.js'
@@ -63,9 +64,10 @@ export function dataPage(spec) {
 
       let request
       try {
-        // A demo build (scripts/demo.mjs) answers with sample data here and never asks the phone.
+        // A demo build (scripts/demo.mjs) answers with sample data here and never asks the phone. The answer
+        // comes on a later task, as a real one does: a redraw in the moment the page is built shows nothing.
         request = DEMO
-          ? Promise.resolve(demoReply(spec.method, nowSeconds()))
+          ? later(demoReply(spec.method, nowSeconds()))
           : this.request({ method: spec.method }, { timeout: spec.timeout })
       } catch (e) {
         request = Promise.reject(e)
