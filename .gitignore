@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-demo/
+lib/vendor/
 .DS_Store
 npm-debug.log*
 .idea/

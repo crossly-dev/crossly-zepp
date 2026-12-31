@@ -1,7 +1,7 @@
 // Not connected: tells the seller how to connect, and checks again on request or when the side service reports
 // that the token changed. It never redirects by itself on open, so a revoked token cannot bounce between pages.
 
-import { BasePage } from '@zeppos/zml/base-page'
+import { BasePage } from '../../lib/vendor/zml-page.js'
 
 import { CACHE_KEYS, METHODS, REQUEST_TIMEOUT } from '../../lib/constants.js'
 import { fill } from '../../lib/format.js'

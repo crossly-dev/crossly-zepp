@@ -2,6 +2,16 @@
 
 All notable changes to Crossly for Amazfit watches are listed here.
 
+## [0.1.1] - 2026-12-30
+
+- The watch-side ZML base classes are lowered to ES2018 when the app is built (`scripts/prepare-zml.mjs`). ZML
+  0.0.50 ships class fields, which the engine of the Zepp OS Simulator's Balance (Zepp OS 4.0) does not read: the
+  app stopped with "SyntaxError: invalid property name" before drawing anything.
+- `scripts/check-device-syntax.mjs` parses every watch-side source as ES2018 in CI and in the release build.
+- A demo build for simulator screenshots (`scripts/demo.mjs`), which the store package cannot carry.
+- Known: on the simulator's square model (Active) the pages load but nothing is drawn yet. Not released to the
+  store before that is understood.
+
 ## [0.1.0] - 2026-12-29
 
 First version. Not released to the Zepp App Store.

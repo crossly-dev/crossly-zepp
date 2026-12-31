@@ -33,8 +33,12 @@ jobs:
         run: '[ "$(node scripts/demo.mjs status)" = "off" ]'
       - run: npm install --no-audit --no-fund
       - run: npm install --global @zeppos/zeus-cli@1.10.3
+      - name: The lowered ZML files are the ones this build would write
+        run: node scripts/prepare-zml.mjs --check
       - name: Build the installable package
         run: zeus build
+      - name: No watch-side code is newer than ES2018
+        run: node scripts/check-device-syntax.mjs
       - name: Inspect and name the package
         run: |
           node scripts/inspect-zab.mjs

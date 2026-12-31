@@ -1,6 +1,6 @@
 {
   "name": "crossly-zepp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Crossly for Amazfit watches (Zepp OS): revenue, orders to ship and unread messages at a glance.",
   "type": "module",
@@ -22,12 +22,17 @@
     "build:demo": "node scripts/demo.mjs build",
     "demo": "node scripts/demo.mjs",
     "dev": "zeus dev",
-    "preview": "zeus preview"
+    "preview": "zeus preview",
+    "postinstall": "node scripts/prepare-zml.mjs",
+    "prepare:zml": "node scripts/prepare-zml.mjs",
+    "check:syntax": "node scripts/check-device-syntax.mjs"
   },
   "dependencies": {
     "@zeppos/zml": "0.0.50"
   },
   "devDependencies": {
-    "@zeppos/device-types": "4.0.0"
+    "@zeppos/device-types": "4.0.0",
+    "acorn": "8.14.0",
+    "esbuild": "0.24.2"
   }
 }

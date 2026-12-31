@@ -1,6 +1,6 @@
 // Order detail: the facts of one order, read from the list the Orders page already loaded. No network call.
 
-import { BasePage } from '@zeppos/zml/base-page'
+import { BasePage } from '../../lib/vendor/zml-page.js'
 
 import { CACHE_KEYS } from '../../lib/constants.js'
 import { orderFacts, orderName } from '../../lib/format.js'

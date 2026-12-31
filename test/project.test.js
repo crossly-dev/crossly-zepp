@@ -16,6 +16,7 @@ function sourceFiles(dir) {
   const found = []
   for (const name of readdirSync(join(ROOT, dir))) {
     const relative = dir + '/' + name
+    if (name === 'vendor') continue // generated (scripts/prepare-zml.mjs), not this project's code
     if (statSync(join(ROOT, relative)).isDirectory()) found.push(...sourceFiles(relative))
     else if (name.endsWith('.js')) found.push(relative)
   }

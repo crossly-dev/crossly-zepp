@@ -1,6 +1,6 @@
 // Orders: the most recent orders waiting to ship. Each row opens its detail screen. Read-only.
 
-import { BasePage } from '@zeppos/zml/base-page'
+import { BasePage } from '../../lib/vendor/zml-page.js'
 
 import { CACHE_KEYS, METHODS, REQUEST_TIMEOUT } from '../../lib/constants.js'
 import { ellipsize, orderMeta, orderName } from '../../lib/format.js'

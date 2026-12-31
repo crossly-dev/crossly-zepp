@@ -1,6 +1,6 @@
 // Today: revenue of the last 30 days, orders to ship, unread messages. Read-only.
 
-import { BasePage } from '@zeppos/zml/base-page'
+import { BasePage } from '../../lib/vendor/zml-page.js'
 
 import { CACHE_KEYS, METHODS, REQUEST_TIMEOUT } from '../../lib/constants.js'
 import { formatCount, formatMoney } from '../../lib/format.js'

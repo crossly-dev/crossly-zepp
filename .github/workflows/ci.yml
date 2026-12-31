@@ -42,10 +42,14 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Install the Zeus CLI (pinned)
         run: npm install --global @zeppos/zeus-cli@1.10.3
+      - name: The lowered ZML files are the ones this build would write
+        run: node scripts/prepare-zml.mjs --check
       - name: Build the installable package
         run: zeus build
       - name: Inspect the package
         run: node scripts/inspect-zab.mjs
+      - name: No watch-side code is newer than ES2018
+        run: node scripts/check-device-syntax.mjs
       - name: Run the built phone bundles against a fake Crossly api
         run: node scripts/smoke-bundles.mjs
       - uses: actions/upload-artifact@v7
